@@ -147,7 +147,7 @@ lib/
 │   ├── cubits/               # WordCubit, QuizCubit, ProgressCubit, SqlPracticeCubit
 │   ├── screens/              # 7개 화면
 │   └── widgets/              # CategoryChip, MasteryIndicator, SqlResultTable
-├── firebase_options.dart     # Firebase 프로젝트 설정 (자동 생성)
+├── firebase_options.dart     # Firebase 프로젝트 설정 (flutterfire configure로 생성, 저장소에는 없음)
 └── main.dart
 web/
 └── sqlite3.wasm              # SQLite WASM 바이너리
@@ -157,6 +157,8 @@ web/
 
 ## 시작하기
 
+> `lib/firebase_options.dart`는 `.gitignore` 대상이라 저장소에 포함되지 않습니다. 새로 clone한 환경에서는 먼저 `flutterfire configure`로 이 파일을 생성해야 `flutter run`·`flutter test`가 컴파일됩니다 (`main.dart`와 테스트가 이 파일을 import).
+
 ```bash
 flutter pub get
 flutter run -d chrome
@@ -165,7 +167,7 @@ flutter run -d chrome
 flutter test
 ```
 
-> **요구사항** — Flutter 3.x, Dart 3.5+, Chrome 권장 (Web Speech API 지원)
+> **요구사항** — Dart 3.11 이상이 포함된 Flutter (`pubspec.lock` 기준 Dart >=3.11, Flutter >=3.35), Chrome 권장 (Web Speech API 지원)
 
 ## 배포 (Firebase Hosting)
 
