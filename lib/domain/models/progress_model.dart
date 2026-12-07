@@ -65,3 +65,27 @@ class WordProgress extends Equatable {
 
 bool isSameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// 두 기기(로컬·클라우드)의 단어 진도를 합친다.
+/// 같은 단어는 더 많이 연습한 쪽, 같으면 더 최근에 본 쪽을 남긴다.
+Map<String, WordProgress> mergeProgress(
+  Map<String, WordProgress> a,
+  Map<String, WordProgress> b,
+) {
+  final merged = Map<String, WordProgress>.from(a);
+  b.forEach((english, theirs) {
+    final mine = merged[english];
+    merged[english] = mine == null ? theirs : _pickNewer(mine, theirs);
+  });
+  return merged;
+}
+
+WordProgress _pickNewer(WordProgress x, WordProgress y) {
+  if (x.timesPracticed != y.timesPracticed) {
+    return x.timesPracticed > y.timesPracticed ? x : y;
+  }
+  final xs = x.lastSeen, ys = y.lastSeen;
+  if (xs == null) return y;
+  if (ys == null) return x;
+  return ys.isAfter(xs) ? y : x;
+}

@@ -21,6 +21,9 @@ class ProgressCubit extends Cubit<ProgressState> {
     return '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
   }
 
+  /// 로그인 후 클라우드 기록을 합친 뒤 다시 읽는다.
+  Future<void> reload() => _load();
+
   Future<void> _load() async {
     // 단어 목록에서 빠진 단어의 기록은 통계에 섞이지 않도록 버린다
     final known = {for (final w in kWordList) w.english};
@@ -32,6 +35,7 @@ class ProgressCubit extends Cubit<ProgressState> {
       todayWords = _computeTodayWords(progress);
       await _repo.saveDailyWords(today, todayWords);
     }
+    if (isClosed) return;
     emit(state.copyWith(
       progress: progress,
       isLoaded: true,

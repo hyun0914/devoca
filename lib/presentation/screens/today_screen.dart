@@ -5,6 +5,7 @@ import '../../domain/models/word_model.dart';
 import '../cubits/progress/progress_cubit.dart';
 import '../cubits/quiz/quiz_cubit.dart';
 import '../cubits/word/word_cubit.dart';
+import '../widgets/account_widgets.dart';
 import '../widgets/category_chip.dart';
 
 /// 앱을 열면 가장 먼저 보이는 화면.
@@ -18,6 +19,7 @@ class TodayScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Devoca'),
         centerTitle: false,
+        actions: const [AccountButton(), SizedBox(width: 8)],
       ),
       body: BlocBuilder<ProgressCubit, ProgressState>(
         builder: (context, state) {
@@ -38,6 +40,7 @@ class TodayScreen extends StatelessWidget {
               children: [
                 _Greeting(),
                 const SizedBox(height: 16),
+                const SyncBanner(),
                 if (words.isNotEmpty) _DailyCard(words: words, state: state),
                 const SizedBox(height: 16),
                 _ReviewSummary(state: state),
