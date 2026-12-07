@@ -23,13 +23,24 @@
 - 오늘의 퀴즈: 당일 추천 단어 5개만 집중 출제
 - 뜻을 알아보는 연습이라 철자 진도(마스터)에는 반영하지 않음
 
-### ☀️ 오늘의 학습
+### ☀️ 오늘의 학습 (첫 화면)
+- 앱을 열면 바로 보이는 '오늘' 탭 — '다음 단어 철자 쓰기' 버튼으로 바로 시작
 - 매일 5개 단어 자동 추천
 - 우선순위: 미학습 → 인터벌 도전 가능 → 학습 중 → 마스터
 - 3글자 이하 단어(`len`, `DNS` 등)는 다른 미학습 단어를 다 본 뒤에 추천
 - 카드에는 영단어를 숨기고, 누르면 단어 카드 없이 바로 철자 연습으로 이동 (맞힌 뒤에 영단어 공개)
 - 날짜 기반 seed로 하루 동안 동일한 5개 유지
 - 철자를 완전히 맞춰야 당일 학습 완료로 표시
+
+### 🔥 연속 학습일
+- 철자를 하나 이상 맞히거나 SQL 문제를 풀면 그날을 학습한 날로 기록
+- 오늘 아직 안 했어도 어제까지 했으면 연속 기록이 유지됨
+- 최고 기록 표시
+
+### ☁️ 로그인 · 동기화
+- Google 계정으로 로그인하면 학습 기록(단어 진도 · SQL 해결 · 학습한 날)을 Firestore에 저장
+- 로그인할 때 기기의 기록과 클라우드 기록을 합침 (같은 단어는 더 많이 연습한 쪽)
+- 로그인 없이도 지금처럼 브라우저에 저장해서 사용 가능
 
 ### 🗄️ SQL 연습
 - 문제를 읽고 쿼리를 직접 작성해 실행 (35문제, 7개 분류)
@@ -128,8 +139,8 @@
 - **Routing** — go_router (StatefulShellRoute)
 - **TTS** — flutter_tts (Web Speech API, Google 목소리 자동 선택)
 - **SQL 엔진** — sqlite3 (WASM, 브라우저 인메모리 DB)
-- **Storage** — shared_preferences (로컬 학습 진도 저장)
-- **Backend** — Firebase (Hosting 배포 완료 / Auth · Firestore 추후 적용 예정)
+- **Storage** — shared_preferences (로컬 학습 진도 저장) + Cloud Firestore (로그인 시 동기화)
+- **Backend** — Firebase Hosting · Authentication (Google) · Cloud Firestore
 - **PWA** — manifest.json + service worker
 
 ## 프로젝트 구조
@@ -137,15 +148,15 @@
 ```
 lib/
 ├── data/
-│   ├── repositories/         # SharedPreferences 기반 저장소
-│   ├── services/             # TTS 서비스, SQL 엔진 · 채점 서비스
+│   ├── repositories/         # SharedPreferences 저장소 (로그인 시 Firestore 동기화)
+│   ├── services/             # TTS, SQL 엔진 · 채점, 로그인, Firestore 저장소
 │   ├── sql_problem_data.dart # SQL 스키마 · 샘플 데이터 · 35문제
 │   └── word_data.dart        # 321개 단어 + 카테고리 타입 매핑
 ├── domain/
 │   └── models/               # WordModel, WordProgress, SqlProblem, SqlResult
 ├── presentation/
-│   ├── cubits/               # WordCubit, QuizCubit, ProgressCubit, SqlPracticeCubit
-│   ├── screens/              # 7개 화면
+│   ├── cubits/               # Word, Quiz, Progress, SqlPractice, Auth Cubit
+│   ├── screens/              # 8개 화면 (오늘 · 단어 · 퀴즈 · SQL · 현황 등)
 │   └── widgets/              # CategoryChip, MasteryIndicator, SqlResultTable
 ├── firebase_options.dart     # Firebase 프로젝트 설정 (flutterfire configure로 생성, 저장소에는 없음)
 └── main.dart
@@ -175,6 +186,12 @@ flutter test
 # 빌드
 flutter build web --release
 
-# 배포
-firebase deploy --only hosting
+# 배포 (Firestore 보안 규칙 포함)
+firebase deploy --only hosting,firestore:rules
 ```
+
+### 로그인 · 동기화 최초 설정 (Firebase 콘솔, 한 번만)
+
+1. **Authentication → 로그인 방법**에서 **Google** 사용 설정
+2. **Firestore Database** 만들기 (프로덕션 모드)
+3. `firebase deploy --only firestore:rules`로 `firestore.rules` 배포 — 각 사용자는 `users/{uid}` 문서만 읽고 쓸 수 있음

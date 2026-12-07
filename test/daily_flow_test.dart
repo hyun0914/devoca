@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('오늘의 학습은 영단어를 숨기고 바로 철자 연습으로 보낸다', (tester) async {
+  testWidgets('첫 화면의 오늘의 학습은 영단어를 숨기고 바로 철자 연습으로 보낸다', (tester) async {
     tester.view.physicalSize = const Size(600, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -21,16 +21,12 @@ void main() {
     final word = kWordList
         .firstWhere((w) => w.english == progress.state.todayWordEnglish.first);
 
+    // 앱을 열면 오늘의 학습이 첫 화면이고, 영단어는 숨겨져 있다
+    expect(find.text('오늘의 학습'), findsOneWidget);
     final englishBefore = find.text(word.english).evaluate().length;
-    final pronunciationBefore =
-        find.text(word.koreanPronunciation).evaluate().length;
-    await tester.tap(find.text('오늘의 학습'));
-    await tester.pumpAndSettle();
-    expect(find.text(word.english).evaluate().length, englishBefore);
-    expect(find.text(word.koreanPronunciation).evaluate().length,
-        pronunciationBefore + 1);
+    expect(find.text(word.koreanPronunciation), findsWidgets);
 
-    await tester.tap(find.text(word.koreanPronunciation).last);
+    await tester.tap(find.text(word.koreanPronunciation).first);
     await tester.pumpAndSettle();
     expect(find.text('철자 연습'), findsOneWidget);
     expect(find.text('확인'), findsOneWidget);

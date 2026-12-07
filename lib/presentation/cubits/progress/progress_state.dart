@@ -5,10 +5,14 @@ class ProgressState extends Equatable {
   final bool isLoaded;
   final List<String> todayWordEnglish;
 
+  /// 학습한 날짜들 ('yyyy-MM-dd'). 철자를 맞히거나 SQL 문제를 풀면 그날이 기록된다.
+  final Set<String> studyDays;
+
   const ProgressState({
     required this.progress,
     required this.isLoaded,
     required this.todayWordEnglish,
+    this.studyDays = const {},
   });
 
   factory ProgressState.initial() => const ProgressState(
@@ -16,6 +20,10 @@ class ProgressState extends Equatable {
         isLoaded: false,
         todayWordEnglish: [],
       );
+
+  int get currentStreak => streakOf(studyDays, DateTime.now());
+  int get longestStreak => longestStreakOf(studyDays);
+  bool get studiedToday => studyDays.contains(dateKey(DateTime.now()));
 
   int get totalWords => kWordList.length;
   int get masteredCount =>
@@ -47,14 +55,17 @@ class ProgressState extends Equatable {
     Map<String, WordProgress>? progress,
     bool? isLoaded,
     List<String>? todayWordEnglish,
+    Set<String>? studyDays,
   }) {
     return ProgressState(
       progress: progress ?? this.progress,
       isLoaded: isLoaded ?? this.isLoaded,
       todayWordEnglish: todayWordEnglish ?? this.todayWordEnglish,
+      studyDays: studyDays ?? this.studyDays,
     );
   }
 
   @override
-  List<Object?> get props => [progress, isLoaded, todayWordEnglish];
+  List<Object?> get props =>
+      [progress, isLoaded, todayWordEnglish, studyDays];
 }

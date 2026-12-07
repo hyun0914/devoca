@@ -16,6 +16,9 @@ class SqlPracticeCubit extends Cubit<SqlPracticeState> {
     _load();
   }
 
+  /// 로그인 후 클라우드 기록을 합친 뒤 다시 읽는다.
+  Future<void> reload() => _load();
+
   Future<void> _load() async {
     final saved = await _repo.loadSolvedSqlIds();
     if (isClosed) return;

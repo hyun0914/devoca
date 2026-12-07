@@ -65,3 +65,71 @@ class WordProgress extends Equatable {
 
 bool isSameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// 두 기기(로컬·클라우드)의 단어 진도를 합친다.
+/// 같은 단어는 더 많이 연습한 쪽, 같으면 더 최근에 본 쪽을 남긴다.
+Map<String, WordProgress> mergeProgress(
+  Map<String, WordProgress> a,
+  Map<String, WordProgress> b,
+) {
+  final merged = Map<String, WordProgress>.from(a);
+  b.forEach((english, theirs) {
+    final mine = merged[english];
+    merged[english] = mine == null ? theirs : _pickNewer(mine, theirs);
+  });
+  return merged;
+}
+
+WordProgress _pickNewer(WordProgress x, WordProgress y) {
+  if (x.timesPracticed != y.timesPracticed) {
+    return x.timesPracticed > y.timesPracticed ? x : y;
+  }
+  final xs = x.lastSeen, ys = y.lastSeen;
+  if (xs == null) return y;
+  if (ys == null) return x;
+  return ys.isAfter(xs) ? y : x;
+}
+
+// ── 연속 학습일 ───────────────────────────────────────────────────────────────
+
+/// 'yyyy-MM-dd' (기기 현지 날짜 기준)
+String dateKey(DateTime d) =>
+    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+DateTime _previousDay(DateTime d) => DateTime(d.year, d.month, d.day - 1);
+
+/// 현재 이어지고 있는 연속 학습일.
+/// 오늘 아직 안 했어도 어제까지 했으면 끊기지 않은 것으로 본다.
+int streakOf(Set<String> studyDays, DateTime now) {
+  var day = DateTime(now.year, now.month, now.day);
+  if (!studyDays.contains(dateKey(day))) {
+    day = _previousDay(day);
+    if (!studyDays.contains(dateKey(day))) return 0;
+  }
+  var count = 0;
+  while (studyDays.contains(dateKey(day))) {
+    count++;
+    day = _previousDay(day);
+  }
+  return count;
+}
+
+/// 지금까지 가장 길었던 연속 학습일.
+int longestStreakOf(Set<String> studyDays) {
+  final days = studyDays
+      .map(DateTime.tryParse)
+      .whereType<DateTime>()
+      .toList()
+    ..sort();
+  var best = 0;
+  var run = 0;
+  DateTime? prev;
+  for (final d in days) {
+    final continues = prev != null &&
+        DateTime(prev.year, prev.month, prev.day + 1) == d;
+    run = continues ? run + 1 : 1;
+    if (run > best) best = run;
+    prev = d;
+  }
+  return best;
+}

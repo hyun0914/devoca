@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'presentation/screens/today_screen.dart';
 import 'presentation/screens/word_list_screen.dart';
 import 'presentation/screens/word_card_screen.dart';
 import 'presentation/screens/spelling_practice_screen.dart';
@@ -9,11 +10,17 @@ import 'presentation/screens/sql_problem_list_screen.dart';
 import 'presentation/screens/sql_problem_screen.dart';
 
 final appRouter = GoRouter(
-  initialLocation: '/words',
+  initialLocation: '/today',
   routes: [
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _AppShell(shell: shell),
       branches: [
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/today',
+            builder: (context, state) => const TodayScreen(),
+          ),
+        ]),
         StatefulShellBranch(routes: [
           GoRoute(
             path: '/words',
@@ -79,6 +86,11 @@ class _AppShell extends StatelessWidget {
           initialLocation: i == shell.currentIndex,
         ),
         destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.wb_sunny_outlined),
+            selectedIcon: Icon(Icons.wb_sunny),
+            label: '오늘',
+          ),
           NavigationDestination(
             icon: Icon(Icons.menu_book_outlined),
             selectedIcon: Icon(Icons.menu_book),
