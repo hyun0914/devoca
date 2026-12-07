@@ -40,6 +40,8 @@ class TodayScreen extends StatelessWidget {
               children: [
                 _Greeting(),
                 const SizedBox(height: 16),
+                _StreakCard(state: state),
+                const SizedBox(height: 16),
                 const SyncBanner(),
                 if (words.isNotEmpty) _DailyCard(words: words, state: state),
                 const SizedBox(height: 16),
@@ -79,6 +81,70 @@ class _Greeting extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+// ── 연속 학습일 ───────────────────────────────────────────────────────────────
+
+class _StreakCard extends StatelessWidget {
+  final ProgressState state;
+
+  const _StreakCard({required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final streak = state.currentStreak;
+    final best = state.longestStreak;
+    final today = state.studiedToday;
+
+    final String message;
+    if (today) {
+      message = streak >= best
+          ? '오늘도 완료! 지금이 최고 기록이에요'
+          : '오늘도 완료! 최고 기록은 $best일이에요';
+    } else if (streak > 0) {
+      message = '오늘 철자 하나만 맞히면 ${streak + 1}일로 이어져요';
+    } else {
+      message = '철자 하나를 맞히면 연속 학습이 시작돼요';
+    }
+
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            // 오늘 아직 안 했으면 불꽃을 흐리게
+            Opacity(
+              opacity: today ? 1 : 0.35,
+              child: const Text('🔥', style: TextStyle(fontSize: 30)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$streak일 연속 학습',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    message,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -52,13 +52,25 @@ class DevocaApp extends StatelessWidget {
           ),
         ),
       ],
-      child: BlocListener<AuthCubit, AuthState>(
-        // 로그인해서 클라우드 기록을 합쳤으면 화면의 진도를 다시 읽는다
-        listenWhen: (a, b) => a.syncVersion != b.syncVersion,
-        listener: (context, _) {
-          context.read<ProgressCubit>().reload();
-          context.read<SqlPracticeCubit>().reload();
-        },
+      child: MultiBlocListener(
+        listeners: [
+          // 로그인해서 클라우드 기록을 합쳤으면 화면의 진도를 다시 읽는다
+          BlocListener<AuthCubit, AuthState>(
+            listenWhen: (a, b) => a.syncVersion != b.syncVersion,
+            listener: (context, _) {
+              context.read<ProgressCubit>().reload();
+              context.read<SqlPracticeCubit>().reload();
+            },
+          ),
+          // SQL 문제를 풀어도 오늘을 학습한 날로 친다
+          BlocListener<SqlPracticeCubit, SqlPracticeState>(
+            listenWhen: (a, b) =>
+                a.status != SqlPracticeStatus.correct &&
+                b.status == SqlPracticeStatus.correct,
+            listener: (context, _) =>
+                context.read<ProgressCubit>().markStudiedToday(),
+          ),
+        ],
         child: MaterialApp.router(
           title: 'Devoca',
           debugShowCheckedModeBanner: false,

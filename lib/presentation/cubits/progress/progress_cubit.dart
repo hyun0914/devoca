@@ -35,11 +35,14 @@ class ProgressCubit extends Cubit<ProgressState> {
       todayWords = _computeTodayWords(progress);
       await _repo.saveDailyWords(today, todayWords);
     }
+    final studyDays = await _repo.loadStudyDays();
     if (isClosed) return;
     emit(state.copyWith(
       progress: progress,
       isLoaded: true,
       todayWordEnglish: todayWords,
+      // 불러오는 사이에 기록된 오늘 날짜가 사라지지 않게 합친다
+      studyDays: {...studyDays, ...state.studyDays},
     ));
   }
 
@@ -125,5 +128,17 @@ class ProgressCubit extends Cubit<ProgressState> {
       ..[english] = updated;
     emit(state.copyWith(progress: newMap));
     await _repo.saveAll(newMap);
+    if (correct) await markStudiedToday();
+  }
+
+  /// 오늘을 학습한 날로 기록한다 (연속 학습일 계산용).
+  Future<void> markStudiedToday() async {
+    final today = dateKey(DateTime.now());
+    if (state.studyDays.contains(today)) return;
+    // 아직 불러오기 전에 호출돼도 저장된 날짜를 덮어쓰지 않도록 저장소 값과 합친다
+    final days = {...await _repo.loadStudyDays(), ...state.studyDays, today};
+    if (isClosed) return;
+    emit(state.copyWith(studyDays: days));
+    await _repo.saveStudyDays(days);
   }
 }

@@ -15,6 +15,7 @@ class ProgressRepository {
   static const _key = 'devoca_word_progress';
   static const _dailyKey = 'devoca_daily_words';
   static const _sqlSolvedKey = 'devoca_sql_solved';
+  static const _studyDaysKey = 'devoca_study_days';
 
   RemoteProgressStore? _remote;
 
@@ -38,13 +39,20 @@ class ProgressRepository {
       ...((data['sqlSolved'] as List?) ?? const []).cast<String>(),
     };
 
+    final studyDays = {
+      ...await loadStudyDays(),
+      ...((data['studyDays'] as List?) ?? const []).cast<String>(),
+    };
+
     await _saveProgressLocal(progress);
     await _saveSqlLocal(sqlSolved);
+    await _saveStudyDaysLocal(studyDays);
 
     _remote = remote;
     await remote.write({
       'progress': _progressToList(progress),
       'sqlSolved': sqlSolved.toList(),
+      'studyDays': studyDays.toList()..sort(),
     });
   }
 
@@ -120,5 +128,22 @@ class ProgressRepository {
   Future<void> _saveSqlLocal(Set<String> ids) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_sqlSolvedKey, ids.toList());
+  }
+
+  // ── 연속 학습일 ──────────────────────────────────────────────────────────
+
+  Future<Set<String>> loadStudyDays() async {
+    final prefs = await SharedPreferences.getInstance();
+    return (prefs.getStringList(_studyDaysKey) ?? const []).toSet();
+  }
+
+  Future<void> saveStudyDays(Set<String> days) async {
+    await _saveStudyDaysLocal(days);
+    _push({'studyDays': days.toList()..sort()});
+  }
+
+  Future<void> _saveStudyDaysLocal(Set<String> days) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_studyDaysKey, days.toList()..sort());
   }
 }

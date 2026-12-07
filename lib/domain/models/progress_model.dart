@@ -89,3 +89,47 @@ WordProgress _pickNewer(WordProgress x, WordProgress y) {
   if (ys == null) return x;
   return ys.isAfter(xs) ? y : x;
 }
+
+// ── 연속 학습일 ───────────────────────────────────────────────────────────────
+
+/// 'yyyy-MM-dd' (기기 현지 날짜 기준)
+String dateKey(DateTime d) =>
+    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+DateTime _previousDay(DateTime d) => DateTime(d.year, d.month, d.day - 1);
+
+/// 현재 이어지고 있는 연속 학습일.
+/// 오늘 아직 안 했어도 어제까지 했으면 끊기지 않은 것으로 본다.
+int streakOf(Set<String> studyDays, DateTime now) {
+  var day = DateTime(now.year, now.month, now.day);
+  if (!studyDays.contains(dateKey(day))) {
+    day = _previousDay(day);
+    if (!studyDays.contains(dateKey(day))) return 0;
+  }
+  var count = 0;
+  while (studyDays.contains(dateKey(day))) {
+    count++;
+    day = _previousDay(day);
+  }
+  return count;
+}
+
+/// 지금까지 가장 길었던 연속 학습일.
+int longestStreakOf(Set<String> studyDays) {
+  final days = studyDays
+      .map(DateTime.tryParse)
+      .whereType<DateTime>()
+      .toList()
+    ..sort();
+  var best = 0;
+  var run = 0;
+  DateTime? prev;
+  for (final d in days) {
+    final continues = prev != null &&
+        DateTime(prev.year, prev.month, prev.day + 1) == d;
+    run = continues ? run + 1 : 1;
+    if (run > best) best = run;
+    prev = d;
+  }
+  return best;
+}
