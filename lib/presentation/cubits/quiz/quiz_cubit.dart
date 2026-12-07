@@ -13,9 +13,11 @@ class QuizCubit extends Cubit<QuizState> {
 
   // focusWords: 오늘의 단어 퀴즈처럼 특정 단어만 출제할 때 사용
   // null이면 전체 단어 풀에서 랜덤 10개
-  void startQuiz({List<WordModel>? focusWords}) {
+  void startQuiz({List<WordModel>? focusWords}) =>
+      _start(focusWords ?? kWordList, scopeWords: focusWords);
+
+  void _start(List<WordModel> pool, {required List<WordModel>? scopeWords}) {
     final random = Random();
-    final pool = focusWords ?? kWordList;
 
     final shuffled = [...pool]..shuffle(random);
     final questions = shuffled.take(_questionsPerSession).toList();
@@ -35,7 +37,18 @@ class QuizCubit extends Cubit<QuizState> {
       currentIndex: 0,
       selectedChoiceIndex: null,
       score: 0,
+      scopeWords: scopeWords,
     ));
+  }
+
+  /// 원래 출제 범위로 새 세션 시작 (오늘의 퀴즈였다면 오늘의 단어로 다시).
+  /// 틀린 것만 다시 풀기를 거쳤어도 오답 묶음이 아닌 원래 범위로 돌아간다.
+  void restart() => startQuiz(focusWords: state.scopeWords);
+
+  /// 직전 세션에서 틀린 단어만 다시 출제. 원래 출제 범위는 그대로 유지한다.
+  void retryWrong() {
+    if (state.wrongWords.isEmpty) return;
+    _start(state.wrongWords, scopeWords: state.scopeWords);
   }
 
   void selectAnswer(int choiceIndex) {
@@ -45,6 +58,9 @@ class QuizCubit extends Cubit<QuizState> {
       status: QuizStatus.answered,
       selectedChoiceIndex: choiceIndex,
       score: state.score + (correct ? 1 : 0),
+      wrongWords: correct
+          ? state.wrongWords
+          : [...state.wrongWords, state.currentWord!],
     ));
   }
 

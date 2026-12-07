@@ -9,6 +9,11 @@ class QuizState extends Equatable {
   final int currentIndex;
   final int? selectedChoiceIndex;
   final int score;
+  /// "다시 풀기"에 쓸 원래 출제 범위. null이면 전체 단어에서 랜덤 출제.
+  /// 틀린 것만 다시 풀 때도 바뀌지 않는다 — 이번 세션 문제는 [questions]를 본다.
+  final List<WordModel>? scopeWords;
+  /// 이번 세션에서 틀린 단어 (출제 순서대로)
+  final List<WordModel> wrongWords;
 
   const QuizState({
     required this.status,
@@ -17,6 +22,8 @@ class QuizState extends Equatable {
     required this.currentIndex,
     required this.selectedChoiceIndex,
     required this.score,
+    this.scopeWords,
+    this.wrongWords = const [],
   });
 
   factory QuizState.initial() => const QuizState(
@@ -52,6 +59,7 @@ class QuizState extends Equatable {
     int? currentIndex,
     Object? selectedChoiceIndex = _quizSentinel,
     int? score,
+    List<WordModel>? wrongWords,
   }) {
     return QuizState(
       status: status ?? this.status,
@@ -62,12 +70,23 @@ class QuizState extends Equatable {
           ? this.selectedChoiceIndex
           : selectedChoiceIndex as int?,
       score: score ?? this.score,
+      // 세션 중에는 출제 범위를 바꾸지 않는다
+      scopeWords: scopeWords,
+      wrongWords: wrongWords ?? this.wrongWords,
     );
   }
 
   @override
-  List<Object?> get props =>
-      [status, questions, allChoices, currentIndex, selectedChoiceIndex, score];
+  List<Object?> get props => [
+        status,
+        questions,
+        allChoices,
+        currentIndex,
+        selectedChoiceIndex,
+        score,
+        scopeWords,
+        wrongWords,
+      ];
 }
 
 const Object _quizSentinel = Object();

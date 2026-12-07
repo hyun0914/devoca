@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import '../../domain/models/word_model.dart';
 import '../cubits/quiz/quiz_cubit.dart';
 
 class QuizScreen extends StatelessWidget {
@@ -270,44 +272,103 @@ class _ResultView extends StatelessWidget {
         : pct >= 70
             ? '👍'
             : '💪';
+    final wrongWords = state.wrongWords;
 
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 64)),
-            const SizedBox(height: 16),
-            Text(
-              '$pct점',
-              style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${state.totalQuestions}문제 중 ${state.score}개 정답',
-              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-            ),
-            const SizedBox(height: 40),
-            FilledButton.icon(
-              onPressed: () => context.read<QuizCubit>().startQuiz(),
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('다시 풀기'),
-              style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 32, vertical: 16)),
-            ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: () => context.read<QuizCubit>().reset(),
-              child: const Text('홈으로'),
-            ),
-          ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 64)),
+              const SizedBox(height: 16),
+              Text(
+                '$pct점',
+                style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${state.totalQuestions}문제 중 ${state.score}개 정답',
+                style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+              ),
+              if (wrongWords.isNotEmpty) ...[
+                const SizedBox(height: 32),
+                _WrongWordList(words: wrongWords),
+                const SizedBox(height: 32),
+                FilledButton.icon(
+                  onPressed: () => context.read<QuizCubit>().retryWrong(),
+                  icon: const Icon(Icons.replay_rounded),
+                  label: Text('틀린 ${wrongWords.length}개만 다시 풀기'),
+                  style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 32, vertical: 16)),
+                ),
+                const SizedBox(height: 12),
+              ] else
+                const SizedBox(height: 32),
+              OutlinedButton.icon(
+                onPressed: () => context.read<QuizCubit>().restart(),
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('다시 풀기'),
+                style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 32, vertical: 16)),
+              ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: () => context.read<QuizCubit>().reset(),
+                child: const Text('홈으로'),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _WrongWordList extends StatelessWidget {
+  final List<WordModel> words;
+  const _WrongWordList({required this.words});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '틀린 단어',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: colorScheme.error,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (final word in words)
+                ListTile(
+                  title: Text(
+                    word.english,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(word.koreanMeaning),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/word/${word.english}'),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
