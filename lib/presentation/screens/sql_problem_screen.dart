@@ -7,6 +7,7 @@ import '../../domain/models/sql_problem.dart';
 import '../../domain/models/sql_result.dart';
 import '../cubits/sql/sql_practice_cubit.dart';
 import '../widgets/sql_result_table.dart';
+import '../theme/app_theme.dart';
 
 class SqlProblemScreen extends StatefulWidget {
   final String problemId;
@@ -56,7 +57,7 @@ class _SqlProblemScreenState extends State<SqlProblemScreen> {
         title: const Text('정답 예시'),
         content: SelectableText(
           problem.answerSql,
-          style: const TextStyle(fontFamily: 'monospace', height: 1.5),
+          style: const TextStyle(fontFamily: kMonoFont, height: 1.5),
         ),
         actions: [
           TextButton(
@@ -125,7 +126,7 @@ class _SqlProblemScreenState extends State<SqlProblemScreen> {
                     smartQuotesType: SmartQuotesType.disabled,
                     smartDashesType: SmartDashesType.disabled,
                     style: const TextStyle(
-                        fontFamily: 'monospace', fontSize: 15, height: 1.5),
+                        fontFamily: kMonoFont, fontSize: 15, height: 1.5),
                     decoration: const InputDecoration(
                       hintText: '여기에 쿼리를 작성하세요',
                       border: OutlineInputBorder(),
@@ -213,7 +214,7 @@ class _HintDialogState extends State<_HintDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('이 문제에 쓰이는 키워드',
-              style: TextStyle(color: Colors.grey[600], fontSize: 13)),
+              style: TextStyle(color: AppColors.muted, fontSize: 13)),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -230,7 +231,7 @@ class _HintDialogState extends State<_HintDialog> {
                   child: Text(
                     _revealed ? keyword : _mask(keyword),
                     style: const TextStyle(
-                        fontFamily: 'monospace', fontWeight: FontWeight.w600),
+                        fontFamily: kMonoFont, fontWeight: FontWeight.w600),
                   ),
                 ),
             ],
@@ -261,21 +262,21 @@ class _Feedback extends StatelessWidget {
   Widget build(BuildContext context) {
     final (color, icon, label) = switch (state.status) {
       SqlPracticeStatus.correct => (
-          Colors.green,
+          AppColors.success,
           Icons.check_circle_rounded,
           '정답입니다!'
         ),
       SqlPracticeStatus.wrong => (
-          Colors.orange,
+          AppColors.warning,
           Icons.cancel_rounded,
           '결과가 다릅니다'
         ),
       SqlPracticeStatus.error => (
-          Colors.red,
+          AppColors.danger,
           Icons.error_rounded,
           '쿼리를 실행하지 못했습니다'
         ),
-      _ => (Colors.grey, Icons.info_outline, ''),
+      _ => (AppColors.muted, Icons.info_outline, ''),
     };
     if (label.isEmpty) return const SizedBox.shrink();
 
@@ -302,7 +303,7 @@ class _Feedback extends StatelessWidget {
                   children: [
                     Text(label,
                         style: TextStyle(
-                            color: color.shade800,
+                            color: color,
                             fontWeight: FontWeight.bold)),
                     if (state.message != null) ...[
                       const SizedBox(height: 4),
@@ -310,7 +311,7 @@ class _Feedback extends StatelessWidget {
                         state.message!,
                         style: state.status == SqlPracticeStatus.error
                             ? const TextStyle(
-                                fontFamily: 'monospace', fontSize: 13)
+                                fontFamily: kMonoFont, fontSize: 13)
                             : null,
                       ),
                     ],
@@ -371,7 +372,7 @@ class _TablesSheetState extends State<_TablesSheet> {
                     padding: const EdgeInsets.only(top: 12, bottom: 4),
                     child: Text(entry.key,
                         style: const TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: kMonoFont,
                             fontSize: 16,
                             fontWeight: FontWeight.bold)),
                   ),

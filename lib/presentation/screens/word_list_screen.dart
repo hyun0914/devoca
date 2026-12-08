@@ -7,6 +7,7 @@ import '../cubits/word/word_cubit.dart';
 import '../cubits/progress/progress_cubit.dart';
 import '../widgets/category_chip.dart';
 import '../widgets/mastery_indicator.dart';
+import '../theme/app_theme.dart';
 
 class WordListScreen extends StatelessWidget {
   const WordListScreen({super.key});
@@ -184,12 +185,12 @@ class _TypeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = value == 'concept'
-        ? const Color(0xFF3B4FBF)
+        ? AppColors.typeConcept
         : value == 'practical'
-            ? const Color(0xFF1A7F5A)
+            ? AppColors.typePractical
             : value == 'db'
-                ? const Color(0xFFB05E00)
-                : theme.colorScheme.primary;
+                ? AppColors.typeDb
+                : AppColors.text; // '전체'는 중립색 (코딩 실무 초록과 구분)
 
     return GestureDetector(
       onTap: () => context.read<WordCubit>().filterByType(value),
@@ -210,7 +211,7 @@ class _TypeChip extends StatelessWidget {
             fontSize: 13,
             fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
             color:
-                selected ? Colors.white : theme.colorScheme.onSurfaceVariant,
+                selected ? AppColors.onAccent : theme.colorScheme.onSurfaceVariant,
           ),
         ),
       ),
@@ -251,7 +252,7 @@ class _GroupedWordList extends StatelessWidget {
 
         if (grouped.isEmpty) {
           return const Center(
-            child: Text('단어가 없습니다', style: TextStyle(color: Colors.grey)),
+            child: Text('단어가 없습니다', style: TextStyle(color: AppColors.muted)),
           );
         }
 
@@ -305,10 +306,10 @@ class _CategorySectionState extends State<_CategorySection> {
             ? 'DB'
             : '실무';
     final typeBg = rawType == 'concept'
-        ? const Color(0xFF3B4FBF)
+        ? AppColors.typeConcept
         : rawType == 'db'
-            ? const Color(0xFFB05E00)
-            : const Color(0xFF1A7F5A);
+            ? AppColors.typeDb
+            : AppColors.typePractical;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -433,7 +434,7 @@ class _WordTile extends StatelessWidget {
           const SizedBox(height: 1),
           Text(
             word.koreanMeaning,
-            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+            style: TextStyle(fontSize: 13, color: AppColors.muted),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -456,7 +457,7 @@ class _FlatWordList extends StatelessWidget {
     if (words.isEmpty) {
       return const Center(
         child: Text('검색 결과가 없습니다',
-            style: TextStyle(color: Colors.grey)),
+            style: TextStyle(color: AppColors.muted)),
       );
     }
     return BlocBuilder<ProgressCubit, ProgressState>(
@@ -503,7 +504,7 @@ class _FlatWordList extends StatelessWidget {
                     Text(
                       word.koreanMeaning,
                       style:
-                          TextStyle(fontSize: 13, color: Colors.grey[600]),
+                          TextStyle(fontSize: 13, color: AppColors.muted),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),

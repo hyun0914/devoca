@@ -7,6 +7,7 @@ import '../../domain/models/word_model.dart';
 import '../cubits/progress/progress_cubit.dart';
 import '../widgets/category_chip.dart';
 import '../widgets/mastery_indicator.dart';
+import '../theme/app_theme.dart';
 
 class WordCardScreen extends StatefulWidget {
   final String english;
@@ -282,7 +283,7 @@ class _VoicePickerState extends State<_VoicePicker> {
             width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.grey[300],
+              color: AppColors.border,
               borderRadius: BorderRadius.circular(2),
             ),
           ),

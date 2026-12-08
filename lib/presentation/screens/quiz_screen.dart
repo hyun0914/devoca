@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../domain/models/word_model.dart';
 import '../cubits/quiz/quiz_cubit.dart';
+import '../theme/app_theme.dart';
 
 class QuizScreen extends StatelessWidget {
   const QuizScreen({super.key});
@@ -57,7 +58,7 @@ class _StartView extends StatelessWidget {
             Text(
               '10개의 단어를 무작위로 출제합니다.\n영어 단어에 해당하는 한국어 의미를 고르세요.\n퀴즈 결과는 마스터 진도에 반영되지 않아요.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey[600], height: 1.6),
+              style: TextStyle(color: AppColors.muted, height: 1.6),
             ),
             const SizedBox(height: 40),
             FilledButton.icon(
@@ -102,7 +103,7 @@ class _QuestionView extends StatelessWidget {
                     Text(
                       '${state.currentIndex + 1} / ${state.totalQuestions}',
                       style: TextStyle(
-                          color: Colors.grey[600],
+                          color: AppColors.muted,
                           fontWeight: FontWeight.w500),
                     ),
                     const Spacer(),
@@ -147,8 +148,9 @@ class _QuestionView extends StatelessWidget {
                 Center(
                   child: Text(
                     word.koreanPronunciation,
+                    // 초록은 정답 표시와 겹치므로 발음은 파랑
                     style: TextStyle(
-                      color: colorScheme.primary,
+                      color: AppColors.info,
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
@@ -164,11 +166,11 @@ class _QuestionView extends StatelessWidget {
                   Color? borderColor;
                   if (state.isAnswered) {
                     if (isCorrectChoice) {
-                      bgColor = Colors.green[50];
-                      borderColor = Colors.green;
+                      bgColor = AppColors.tint(AppColors.success);
+                      borderColor = AppColors.success;
                     } else if (isSelected && !isCorrectChoice) {
-                      bgColor = Colors.red[50];
-                      borderColor = Colors.red;
+                      bgColor = AppColors.tint(AppColors.danger);
+                      borderColor = AppColors.danger;
                     }
                   }
 
@@ -212,7 +214,7 @@ class _QuestionView extends StatelessWidget {
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
-                                  color: borderColor ?? Colors.grey[600],
+                                  color: borderColor ?? AppColors.muted,
                                 ),
                               ),
                             ),
@@ -225,10 +227,10 @@ class _QuestionView extends StatelessWidget {
                             ),
                             if (state.isAnswered && isCorrectChoice)
                               const Icon(Icons.check_circle,
-                                  color: Colors.green, size: 20),
+                                  color: AppColors.success, size: 20),
                             if (state.isAnswered && isSelected && !isCorrectChoice)
                               const Icon(Icons.cancel,
-                                  color: Colors.red, size: 20),
+                                  color: AppColors.danger, size: 20),
                           ],
                         ),
                       ),
@@ -294,7 +296,7 @@ class _ResultView extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 '${state.totalQuestions}문제 중 ${state.score}개 정답',
-                style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+                style: TextStyle(fontSize: 16, color: AppColors.muted),
               ),
               if (wrongWords.isNotEmpty) ...[
                 const SizedBox(height: 32),

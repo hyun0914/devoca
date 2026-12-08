@@ -11,6 +11,7 @@ import 'presentation/cubits/progress/progress_cubit.dart';
 import 'presentation/cubits/quiz/quiz_cubit.dart';
 import 'presentation/cubits/sql/sql_practice_cubit.dart';
 import 'presentation/cubits/word/word_cubit.dart';
+import 'presentation/theme/app_theme.dart';
 import 'router.dart';
 
 void main() async {
@@ -74,22 +75,7 @@ class DevocaApp extends StatelessWidget {
         child: MaterialApp.router(
           title: 'Devoca',
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF4355B9),
-              brightness: Brightness.light,
-            ),
-            useMaterial3: true,
-            cardTheme: const CardThemeData(
-              elevation: 1,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(12)),
-              ),
-            ),
-            navigationBarTheme: const NavigationBarThemeData(
-              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-            ),
-          ),
+          theme: buildAppTheme(),
           routerConfig: appRouter,
         ),
       ),

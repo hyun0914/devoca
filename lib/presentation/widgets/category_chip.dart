@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class CategoryChip extends StatelessWidget {
   final String category;
@@ -6,22 +7,23 @@ class CategoryChip extends StatelessWidget {
 
   const CategoryChip({super.key, required this.category, this.small = false});
 
+  /// 카테고리 전용 팔레트 (다크 배경에서 읽히는 밝은 톤)
   static const Map<String, Color> _palette = {
     'Git': Color(0xFFF97316),
-    'OOP': Color(0xFF8B5CF6),
-    'Architecture': Color(0xFF3B82F6),
+    'OOP': Color(0xFFA78BFA),
+    'Architecture': AppColors.info,
     'DevOps': Color(0xFF14B8A6),
     'Testing': Color(0xFF22C55E),
-    'Network': Color(0xFF6366F1),
-    'Database': Color(0xFF92400E),
+    'Network': Color(0xFF818CF8),
+    'Database': AppColors.warning,
     'Security': Color(0xFFEF4444),
     'Frontend': Color(0xFFEC4899),
-    'Config': Color(0xFF64748B),
-    'Naming': Color(0xFF0891B2),
+    'Config': AppColors.muted,
+    'Naming': Color(0xFF22D3EE),
   };
 
   static Color colorFor(String category) =>
-      _palette[category] ?? const Color(0xFF6B7280);
+      _palette[category] ?? AppColors.muted;
 
   @override
   Widget build(BuildContext context) {

@@ -6,6 +6,7 @@ import '../../data/word_data.dart';
 import '../../domain/models/word_model.dart';
 import '../cubits/progress/progress_cubit.dart';
 import '../widgets/category_chip.dart';
+import '../theme/app_theme.dart';
 
 class SpellingPracticeScreen extends StatefulWidget {
   final String english;
@@ -229,7 +230,7 @@ class _HintCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: colorScheme.primary,
+              color: AppColors.info,
             ),
           ),
           const SizedBox(height: 8),
@@ -249,7 +250,7 @@ class _HintCard extends StatelessWidget {
             caseSensitive
                 ? '${word.english.length}자 · 대소문자 구분'
                 : '${word.english.length}자',
-            style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+            style: TextStyle(fontSize: 12, color: AppColors.muted),
           ),
         ],
       ),
@@ -288,21 +289,21 @@ class _LetterBoxes extends StatelessWidget {
         Color textColor;
 
         if (typedChar.isEmpty) {
-          bgColor = Colors.grey[100]!;
-          borderColor = Colors.grey[300]!;
-          textColor = Colors.grey[400]!;
+          bgColor = AppColors.surface;
+          borderColor = AppColors.border;
+          textColor = AppColors.faint;
         } else if (!submitted) {
-          bgColor = Colors.white;
-          borderColor = Colors.grey[600]!;
-          textColor = Colors.grey[900]!;
+          bgColor = AppColors.surfaceHigh;
+          borderColor = AppColors.muted;
+          textColor = AppColors.text;
         } else if (correct) {
-          bgColor = Colors.green[50]!;
-          borderColor = Colors.green;
-          textColor = Colors.green[800]!;
+          bgColor = AppColors.tint(AppColors.success);
+          borderColor = AppColors.success;
+          textColor = AppColors.success;
         } else {
-          bgColor = Colors.red[50]!;
-          borderColor = Colors.red;
-          textColor = Colors.red[800]!;
+          bgColor = AppColors.tint(AppColors.danger);
+          borderColor = AppColors.danger;
+          textColor = AppColors.danger;
         }
 
         return Container(
@@ -318,10 +319,11 @@ class _LetterBoxes extends StatelessWidget {
             // 대소문자도 철자의 일부라 입력한 그대로 보여준다
             typedChar.isNotEmpty ? typedChar : (submitted ? word[i] : ''),
             style: TextStyle(
+              fontFamily: kMonoFont,
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color:
-                  submitted && typedChar.isEmpty ? Colors.grey[400] : textColor,
+                  submitted && typedChar.isEmpty ? AppColors.faint : textColor,
             ),
           ),
         );
@@ -342,15 +344,15 @@ class _ResultBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: correct ? Colors.green[50] : Colors.red[50],
-        border: Border.all(color: correct ? Colors.green : Colors.red),
+        color: correct ? AppColors.tint(AppColors.success) : AppColors.tint(AppColors.danger),
+        border: Border.all(color: correct ? AppColors.success : AppColors.danger),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
           Icon(
             correct ? Icons.check_circle_rounded : Icons.cancel_rounded,
-            color: correct ? Colors.green[700] : Colors.red[700],
+            color: correct ? AppColors.success : AppColors.danger,
             size: 28,
           ),
           const SizedBox(width: 12),
@@ -362,7 +364,7 @@ class _ResultBanner extends StatelessWidget {
                   correct ? '정답입니다!' : '아쉽네요!',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: correct ? Colors.green[800] : Colors.red[800],
+                    color: correct ? AppColors.success : AppColors.danger,
                   ),
                 ),
                 if (!correct) ...[
@@ -371,7 +373,7 @@ class _ResultBanner extends StatelessWidget {
                     '정답: $answer',
                     style: TextStyle(
                       fontSize: 13,
-                      color: Colors.red[700],
+                      color: AppColors.danger,
                     ),
                   ),
                 ],

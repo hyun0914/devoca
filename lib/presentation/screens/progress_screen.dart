@@ -8,6 +8,7 @@ import '../../domain/models/word_model.dart';
 import '../cubits/progress/progress_cubit.dart';
 import '../cubits/sql/sql_practice_cubit.dart';
 import '../widgets/category_chip.dart';
+import '../theme/app_theme.dart';
 
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key});
@@ -91,7 +92,7 @@ class ProgressScreen extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: _SectionHeader(
                     icon: Icons.star_rounded,
-                    color: Colors.amber[700]!,
+                    color: AppColors.mastered,
                     label: '마스터',
                     count: mastered.length,
                     hint: '4일 간격 × 3회',
@@ -122,7 +123,7 @@ class ProgressScreen extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: _SectionHeader(
                     icon: Icons.menu_book_rounded,
-                    color: Colors.blue[600]!,
+                    color: AppColors.inProgress,
                     label: '학습 중',
                     count: inProgress.length,
                     hint: '정답 1회 이상',
@@ -153,7 +154,7 @@ class ProgressScreen extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: _SectionHeader(
                     icon: Icons.lock_outline_rounded,
-                    color: Colors.grey[500]!,
+                    color: AppColors.muted,
                     label: '미학습',
                     count: unstarted.length,
                     hint: '아직 맞춘 적 없음',
@@ -191,19 +192,19 @@ class _StatsRow extends StatelessWidget {
         _StatChip(
           value: '${state.masteredCount}',
           label: '마스터',
-          color: Colors.amber[700]!,
+          color: AppColors.mastered,
         ),
         const SizedBox(width: 8),
         _StatChip(
           value: '${state.inProgressCount}',
           label: '학습 중',
-          color: Colors.blue[600]!,
+          color: AppColors.inProgress,
         ),
         const SizedBox(width: 8),
         _StatChip(
           value: '${state.totalCorrect}',
           label: '총 정답',
-          color: Colors.green[700]!,
+          color: AppColors.success,
         ),
       ],
     );
@@ -290,7 +291,7 @@ class _StatChip extends StatelessWidget {
             ),
             Text(
               label,
-              style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+              style: TextStyle(fontSize: 11, color: AppColors.muted),
             ),
           ],
         ),
@@ -353,7 +354,7 @@ class _SectionHeader extends StatelessWidget {
           const Spacer(),
           Text(
             hint,
-            style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+            style: TextStyle(fontSize: 11, color: AppColors.muted),
           ),
         ],
       ),
@@ -381,9 +382,9 @@ class _WordTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color accentColor = switch (status) {
-      _Status.mastered => Colors.amber[700]!,
-      _Status.inProgress => Colors.blue[600]!,
-      _Status.unstarted => Colors.grey[400]!,
+      _Status.mastered => AppColors.mastered,
+      _Status.inProgress => AppColors.inProgress,
+      _Status.unstarted => AppColors.unstarted,
     };
 
     final IconData statusIcon = switch (status) {
@@ -426,7 +427,7 @@ class _WordTile extends StatelessWidget {
           subtitle: sub != null
               ? Text(
                   sub,
-                  style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+                  style: TextStyle(fontSize: 11, color: AppColors.muted),
                 )
               : null,
           onTap: () => context.push('/word/${word.english}'),
@@ -478,7 +479,7 @@ class _UnstartedSectionState extends State<_UnstartedSection> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
-                  color: Colors.grey[100],
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -488,7 +489,7 @@ class _UnstartedSectionState extends State<_UnstartedSection> {
                           ? Icons.keyboard_arrow_up_rounded
                           : Icons.keyboard_arrow_down_rounded,
                       size: 18,
-                      color: Colors.grey[600],
+                      color: AppColors.muted,
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -497,7 +498,7 @@ class _UnstartedSectionState extends State<_UnstartedSection> {
                           : '${widget.words.length}개 보기',
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.grey[600],
+                        color: AppColors.muted,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -530,7 +531,7 @@ class _EmptyHint extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(hp, 4, hp, 4),
       child: Text(
         message,
-        style: TextStyle(fontSize: 13, color: Colors.grey[500], height: 1.5),
+        style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.5),
       ),
     );
   }
@@ -559,7 +560,7 @@ class _CriteriaSheet extends StatelessWidget {
             height: 4,
             margin: const EdgeInsets.only(bottom: 20),
             decoration: BoxDecoration(
-              color: Colors.grey[300],
+              color: AppColors.border,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -570,21 +571,21 @@ class _CriteriaSheet extends StatelessWidget {
           const SizedBox(height: 20),
           _CriteriaRow(
             icon: Icons.lock_outline_rounded,
-            color: Colors.grey[500]!,
+            color: AppColors.muted,
             title: '미학습',
             description: '철자 연습에서 아직 한 번도 정답을 맞추지 못한 단어',
           ),
           const SizedBox(height: 14),
           _CriteriaRow(
             icon: Icons.check_circle_rounded,
-            color: Colors.blue[600]!,
+            color: AppColors.inProgress,
             title: '학습 중',
             description: '철자를 1번 이상 완전히 맞춘 단어',
           ),
           const SizedBox(height: 14),
           _CriteriaRow(
             icon: Icons.star_rounded,
-            color: Colors.amber[700]!,
+            color: AppColors.mastered,
             title: '마스터',
             description: '아래 사이클을 3회 완료한 단어\n  • 1회차: 처음 정답\n  • 2회차: 4일 이상 뒤 다시 정답\n  • 3회차: 또 4일 이상 뒤 다시 정답',
           ),
@@ -594,18 +595,18 @@ class _CriteriaSheet extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.grey[50],
-              border: Border.all(color: Colors.grey[200]!),
+              color: AppColors.bg,
+              border: Border.all(color: AppColors.border),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('예시', style: TextStyle(fontSize: 11, color: Colors.grey[500], fontWeight: FontWeight.w600)),
+                Text('예시', style: TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
-                _TimelineItem(day: 'Day 1', label: '1회차 정답 ✓', color: Colors.blue[400]!),
-                _TimelineItem(day: 'Day 5+', label: '2회차 정답 ✓  (4일 이상 뒤)', color: Colors.blue[600]!),
-                _TimelineItem(day: 'Day 9+', label: '3회차 정답 ✓  (4일 이상 뒤)', color: Colors.amber[700]!, isLast: true),
+                _TimelineItem(day: 'Day 1', label: '1회차 정답 ✓', color: AppColors.inProgress.withValues(alpha: 0.6)),
+                _TimelineItem(day: 'Day 5+', label: '2회차 정답 ✓  (4일 이상 뒤)', color: AppColors.inProgress),
+                _TimelineItem(day: 'Day 9+', label: '3회차 정답 ✓  (4일 이상 뒤)', color: AppColors.mastered, isLast: true),
               ],
             ),
           ),
@@ -614,13 +615,13 @@ class _CriteriaSheet extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.amber[50],
-              border: Border.all(color: Colors.amber[200]!),
+              color: AppColors.tint(AppColors.mastered),
+              border: Border.all(color: AppColors.tint(AppColors.mastered, 0.4)),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
-                Icon(Icons.lightbulb_rounded, size: 16, color: Colors.amber[700]),
+                Icon(Icons.lightbulb_rounded, size: 16, color: AppColors.mastered),
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
@@ -677,7 +678,7 @@ class _TimelineItem extends StatelessWidget {
               ),
               if (!isLast)
                 Expanded(
-                  child: Container(width: 2, color: Colors.grey[200]),
+                  child: Container(width: 2, color: AppColors.border),
                 ),
             ],
           ),
@@ -738,7 +739,7 @@ class _CriteriaRow extends StatelessWidget {
               Text(
                 description,
                 style: TextStyle(
-                    fontSize: 13, color: Colors.grey[700], height: 1.5),
+                    fontSize: 13, color: AppColors.muted, height: 1.5),
               ),
             ],
           ),

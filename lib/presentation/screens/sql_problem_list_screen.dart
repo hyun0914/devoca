@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/sql_problem_data.dart';
 import '../cubits/sql/sql_practice_cubit.dart';
+import '../theme/app_theme.dart';
 
 class SqlProblemListScreen extends StatelessWidget {
   const SqlProblemListScreen({super.key});
@@ -32,7 +33,7 @@ class SqlProblemListScreen extends StatelessWidget {
                         Text(
                           '문제를 읽고 쿼리를 직접 작성해 실행해 보세요.',
                           style:
-                              TextStyle(color: Colors.grey[600], height: 1.5),
+                              TextStyle(color: AppColors.muted, height: 1.5),
                         ),
                         const SizedBox(height: 10),
                         Row(
@@ -89,7 +90,7 @@ class SqlProblemListScreen extends StatelessWidget {
                             ),
                             trailing: state.solvedIds.contains(problem.id)
                                 ? const Icon(Icons.check_circle,
-                                    color: Colors.green)
+                                    color: AppColors.success)
                                 : const Icon(Icons.chevron_right),
                             onTap: () => context.push('/sql/${problem.id}'),
                           ),

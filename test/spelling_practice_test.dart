@@ -4,6 +4,7 @@ import 'package:devoca/data/repositories/progress_repository.dart';
 import 'package:devoca/data/word_data.dart';
 import 'package:devoca/presentation/cubits/progress/progress_cubit.dart';
 import 'package:devoca/presentation/screens/spelling_practice_screen.dart';
+import 'package:devoca/presentation/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,8 +44,8 @@ void main() {
 
       expect(find.text('정답입니다!'), findsNothing);
       expect(find.text('아쉽네요!'), findsNothing);
-      expect(borderOf(tester, 'x'), isNot(Colors.red));
-      expect(borderOf(tester, 'c'), isNot(Colors.green));
+      expect(borderOf(tester, 'x'), isNot(AppColors.danger));
+      expect(borderOf(tester, 'c'), isNot(AppColors.success));
       expect(cubit.state.progressFor('commit').timesPracticed, 0);
     });
 
@@ -56,7 +57,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('아쉽네요!'), findsOneWidget);
-      expect(borderOf(tester, 'x'), Colors.red);
+      expect(borderOf(tester, 'x'), AppColors.danger);
       final p = cubit.state.progressFor('commit');
       expect(p.timesPracticed, 1);
       expect(p.timesCorrect, 0);
@@ -88,7 +89,7 @@ void main() {
       await tester.pump();
       expect(find.text('아쉽네요!'), findsOneWidget);
       // 틀린 글자(e)와 입력한 그대로의 소문자가 보인다
-      expect(borderOf(tester, 'e'), Colors.red);
+      expect(borderOf(tester, 'e'), AppColors.danger);
       expect(cubit.state.progressFor('forEach').timesCorrect, 0);
     });
 

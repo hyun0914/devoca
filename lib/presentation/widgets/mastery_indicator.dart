@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../domain/models/progress_model.dart';
+import '../theme/app_theme.dart';
 
 class MasteryIndicator extends StatelessWidget {
   final WordProgress? progress;
@@ -12,10 +13,10 @@ class MasteryIndicator extends StatelessWidget {
     final correct = progress?.timesCorrect ?? 0;
     final mastered = progress?.isMastered ?? false;
     final color = mastered
-        ? Colors.amber[600]!
+        ? AppColors.mastered
         : correct > 0
-            ? Colors.amber[300]!
-            : Colors.grey[300]!;
+            ? AppColors.mastered.withValues(alpha: 0.5)
+            : AppColors.border;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -28,7 +29,7 @@ class MasteryIndicator extends StatelessWidget {
             '$correct',
             style: TextStyle(
               fontSize: 11,
-              color: Colors.grey[600],
+              color: AppColors.muted,
               fontWeight: FontWeight.w500,
             ),
           ),
